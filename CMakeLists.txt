@@ -451,22 +451,27 @@ set_target_properties(libflzma PROPERTIES
     PREFIX ""
 )
 
-# Create liblzmaConfigVersion.cmake.
+# Create liblzma-config-version.cmake. We use this spelling instead of
+# liblzmaConfig.cmake to make find_package work in case insensitive manner
+# even with case sensitive file systems. This gives more consistent behavior
+# between operating systems.
 #
 # FIXME: SameMajorVersion is correct for stable releases but it is wrong
 # for development releases where each release may have incompatible changes.
 include(CMakePackageConfigHelpers)
 write_basic_package_version_file(
-    "${CMAKE_CURRENT_BINARY_DIR}/libflzmaConfigVersion.cmake"
+    "${CMAKE_CURRENT_BINARY_DIR}/libflzma-config-version.cmake"
     VERSION "${libflzma_VERSION}"
     COMPATIBILITY SameMajorVersion)
 
-# Create liblzmaConfig.cmake.
-file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libflzmaConfig.cmake"
+# Create liblzma-config.cmake.
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libflzma-config.cmake"
 "include(CMakeFindDependencyMacro)
 set(THREADS_PREFER_PTHREAD_FLAG TRUE)
 find_dependency(Threads)
-include(\"\${CMAKE_CURRENT_LIST_DIR}/libflzmaTargets.cmake\")
+include(\"\${CMAKE_CURRENT_LIST_DIR}/libflzma-targets.cmake\")
+# Be compatible with the spelling used by the FindLibLZMA module:
+add_library(LibFLZMA::LibFLZMA ALIAS libflzma::libflzma)
 ")
 
 # Set CMAKE_INSTALL_LIBDIR and friends.
@@ -498,12 +503,12 @@ set(libflzma_INSTALL_CMAKEDIR
 
 install(EXPORT libflzmaTargets
         NAMESPACE libflzma::
-        FILE libflzmaTargets.cmake
+        FILE libflzma-targets.cmake
         DESTINATION "${libflzma_INSTALL_CMAKEDIR}"
         COMPONENT libflzma_Development)
 
-install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libflzmaConfig.cmake"
-              "${CMAKE_CURRENT_BINARY_DIR}/libflzmaConfigVersion.cmake"
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libflzma-config.cmake"
+              "${CMAKE_CURRENT_BINARY_DIR}/libflzma-config-version.cmake"
         DESTINATION "${libflzma_INSTALL_CMAKEDIR}"
         COMPONENT libflzma_Development)
 
