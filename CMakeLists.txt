@@ -469,9 +469,16 @@ file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libflzma-config.cmake"
 "include(CMakeFindDependencyMacro)
 set(THREADS_PREFER_PTHREAD_FLAG TRUE)
 find_dependency(Threads)
+
 include(\"\${CMAKE_CURRENT_LIST_DIR}/libflzma-targets.cmake\")
-# Be compatible with the spelling used by the FindLibLZMA module:
-add_library(LibFLZMA::LibFLZMA ALIAS libflzma::libflzma)
+
+# Be compatible with the spelling used by the FindLibLZMA module. This
+# doesn't use ALIAS because it would make CMake resolve LibLZMA::LibLZMA
+# to liblzma::liblzma instead of keeping the original spelling. Keeping
+# the original spelling is important for good FindLibLZMA compatibility.
+add_library(LibFLZMA::LibFLZMA INTERFACE IMPORTED)
+set_target_properties(LibFLZMA::LibFLZMA PROPERTIES
+                      INTERFACE_LINK_LIBRARIES libflzma::libflzma)
 ")
 
 # Set CMAKE_INSTALL_LIBDIR and friends.
